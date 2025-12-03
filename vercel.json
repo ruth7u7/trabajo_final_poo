@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "frontend/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/frontend/$1"
+    }
+  ],
+  "env": {
+    "VITE_SUPABASE_URL": "https://yqkljfqcsywpofsghchm.supabase.co",
+    "VITE_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlxa2xqZnFjc3l3cG9mc2doY2htIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ1NjY1MTgsImV4cCI6MjA4MDE0MjUxOH0.pnhCmfdQoQqaPxRFDoc2QgybjmNIbNygJlwiKCinU5s"
+  }
+}
+
