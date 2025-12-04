@@ -30,8 +30,8 @@ export class CreatePagoDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
-  @IsString()
-  metodo_pago?: string
+  @IsInt()
+  id_metodo_pago?: number
 
   @ApiProperty({ required: false })
   @IsOptional()

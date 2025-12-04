@@ -1,6 +1,7 @@
 import { Moon, Sun, Menu, LogOut, User, Shield } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useAuth } from '@/contexts/AuthContext'
 import {
@@ -11,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
+import { cn } from '@/lib/utils'
 
 export default function Navbar() {
   const { theme, setTheme, resolvedTheme } = useTheme()
@@ -79,32 +81,22 @@ export default function Navbar() {
           )}
 
           {/* Toggle de tema */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="relative">
-                {resolvedTheme === 'dark' ? (
-                  <Moon className="h-5 w-5" />
-                ) : (
-                  <Sun className="h-5 w-5" />
-                )}
-                <span className="sr-only">Toggle theme</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-36">
-              <DropdownMenuItem onClick={() => setTheme('light')}>
-                <Sun className="mr-2 h-4 w-4" />
-                <span>Claro</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setTheme('dark')}>
-                <Moon className="mr-2 h-4 w-4" />
-                <span>Oscuro</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setTheme('system')}>
-                <span className="mr-2 h-4 w-4 flex items-center justify-center">💻</span>
-                <span>Sistema</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50 border border-border/50">
+            <Sun className={cn(
+              "h-4 w-4 transition-colors",
+              resolvedTheme === 'dark' ? "text-muted-foreground" : "text-foreground"
+            )} />
+            <Switch
+              checked={resolvedTheme === 'dark'}
+              onCheckedChange={(checked) => {
+                setTheme(checked ? 'dark' : 'light')
+              }}
+            />
+            <Moon className={cn(
+              "h-4 w-4 transition-colors",
+              resolvedTheme === 'dark' ? "text-foreground" : "text-muted-foreground"
+            )} />
+          </div>
         </div>
       </div>
     </header>

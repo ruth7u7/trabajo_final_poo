@@ -69,18 +69,50 @@ export default function Calendario() {
     enabled: !!juntas || selectedJunta !== 'all',
   })
 
-  // Generar eventos del calendario desde participantes y rondas
+  // Generar eventos del calendario desde rondas (fuente principal)
+  // Las rondas contienen todas las fechas de cobro, incluyendo múltiples fechas por participante
   const calendarEvents = useMemo(() => {
     const events: EventInput[] = []
+    const eventosMap = new Map<string, EventInput>()
     
-    // Eventos desde participantes (fechas de cobro)
-    if (participantes) {
+    // Priorizar eventos desde rondas (más preciso, incluye todas las fechas)
+    if (rondas && rondas.length > 0) {
+      rondas.forEach(ronda => {
+        if (ronda.fecha_ronda && ronda.participante && ronda.junta) {
+          const participante = ronda.participante
+          const junta = ronda.junta
+          const monto = junta.pozo_total || ((junta.monto_base || 0) * (junta.total_numeros || 0))
+          
+          // Usar id único basado en ronda para evitar duplicados
+          const eventId = `ronda-${ronda.id_ronda}`
+          
+          eventosMap.set(eventId, {
+            id: eventId,
+            title: `${participante.usuario?.nombre_completo || 'Participante'}`,
+            date: ronda.fecha_ronda,
+            backgroundColor: ronda.estado === 'COMPLETADA' ? '#10b981' : '#ef4444',
+            borderColor: ronda.estado === 'COMPLETADA' ? '#059669' : '#dc2626',
+            extendedProps: {
+              tipo: 'cobro',
+              ronda: ronda,
+              participante: participante,
+              junta: junta,
+              monto: monto,
+              estado: ronda.estado === 'COMPLETADA' ? 'COBRADO' : 'PENDIENTE',
+            },
+          })
+        }
+      })
+    } else if (participantes) {
+      // Si no hay rondas, usar fechas de cobro de participantes como fallback
       participantes
         .filter(p => p.fecha_cobro)
         .forEach(p => {
-          const monto = (p.junta?.monto_base || 0) * (p.cantidad_numeros || 1)
-          events.push({
-            id: `participante-${p.id_participante}`,
+          const monto = (p.junta?.monto_base || 0) * (p.junta?.total_numeros || p.cantidad_numeros || 1)
+          const eventId = `participante-${p.id_participante}`
+          
+          eventosMap.set(eventId, {
+            id: eventId,
             title: `${p.usuario?.nombre_completo || 'Participante'}`,
             date: p.fecha_cobro!,
             backgroundColor: p.ha_cobrado ? '#10b981' : '#ef4444',
@@ -96,35 +128,7 @@ export default function Calendario() {
         })
     }
 
-    // Eventos desde rondas (fechas de ronda)
-    if (rondas) {
-      rondas.forEach(ronda => {
-        if (ronda.fecha_ronda) {
-          const participante = ronda.participante
-          const junta = ronda.junta
-          if (participante && junta) {
-            const monto = (junta.monto_base || 0) * (participante.cantidad_numeros || 1)
-            events.push({
-              id: `ronda-${ronda.id_ronda}`,
-              title: `Ronda ${ronda.numero_ronda} - ${participante.usuario?.nombre_completo || 'Participante'}`,
-              date: ronda.fecha_ronda,
-              backgroundColor: ronda.estado === 'COMPLETADA' ? '#3b82f6' : '#f59e0b',
-              borderColor: ronda.estado === 'COMPLETADA' ? '#2563eb' : '#d97706',
-              extendedProps: {
-                tipo: 'ronda',
-                ronda: ronda,
-                participante: participante,
-                junta: junta,
-                monto: junta.pozo_total || monto,
-                estado: ronda.estado === 'COMPLETADA' ? 'COBRADO' : 'PENDIENTE',
-              },
-            })
-          }
-        }
-      })
-    }
-
-    return events
+    return Array.from(eventosMap.values())
   }, [participantes, rondas])
 
   // Cambiar vista del calendario cuando cambia viewMode

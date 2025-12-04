@@ -1,7 +1,20 @@
 import apiClient from '@/api/apiClient'
 import type { Pago } from '@/types'
 
+export interface MetodoPago {
+  id_metodo_pago: number
+  nombre: string
+  descripcion?: string
+  activo: boolean
+  created_at: string
+}
+
 export const pagosService = {
+  async getAll(): Promise<Pago[]> {
+    const { data } = await apiClient.get<Pago[]>('/pagos')
+    return data
+  },
+
   async getByRonda(rondaId: number): Promise<Pago[]> {
     const { data } = await apiClient.get<Pago[]>(`/pagos/ronda/${rondaId}`)
     return data
@@ -12,6 +25,16 @@ export const pagosService = {
     return data
   },
 
+  async getByJunta(juntaId: number): Promise<Pago[]> {
+    const { data } = await apiClient.get<Pago[]>(`/pagos/junta/${juntaId}`)
+    return data
+  },
+
+  async getMetodosPago(): Promise<MetodoPago[]> {
+    const { data } = await apiClient.get<MetodoPago[]>('/pagos/metodos-pago')
+    return data
+  },
+
   async create(pago: {
     id_ronda: number
     id_participante: number
@@ -19,7 +42,7 @@ export const pagosService = {
     monto_pagado: number
     fecha_pago?: string
     estado?: 'PENDIENTE' | 'PUNTUAL' | 'TARDE' | 'MORA' | 'EXONERADO'
-    metodo_pago?: string
+    id_metodo_pago?: number
     comprobante_url?: string
     observaciones?: string
   }): Promise<Pago> {

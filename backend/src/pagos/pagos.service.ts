@@ -76,9 +76,81 @@ export class PagosService {
       .select(`
         *,
         ronda:rondas(*),
-        junta:juntas(*)
+        junta:juntas(*),
+        metodo_pago:metodo_pago(*)
       `)
       .eq('id_participante', participanteId)
+      .order('fecha_pago', { ascending: false })
+
+    if (error) throw error
+    return data
+  }
+
+  async findAll(user?: CurrentUserData) {
+    const client = this.supabase.getClient()
+
+    let query = client
+      .from('pagos')
+      .select(`
+        *,
+        ronda:rondas(*),
+        participante:participantes(*, usuario:usuarios(*)),
+        junta:juntas(*),
+        metodo_pago:metodo_pago(*)
+      `)
+
+    // Si es SOCIO, solo mostrar pagos de juntas en las que participa
+    if (user && !user.isAdmin) {
+      const { data: participantes, error: participantesError } = await client
+        .from('participantes')
+        .select('id_junta')
+        .eq('id_usuario', user.id_usuario)
+
+      if (participantesError) {
+        throw new ForbiddenException('Error al obtener juntas del usuario')
+      }
+
+      const juntasIds = participantes?.map(p => p.id_junta) || []
+      if (juntasIds.length === 0) {
+        return []
+      }
+
+      query = query.in('id_junta', juntasIds)
+    }
+
+    const { data, error } = await query.order('fecha_pago', { ascending: false })
+
+    if (error) throw error
+    return data
+  }
+
+  async findByJunta(juntaId: number, user?: CurrentUserData) {
+    const client = this.supabase.getClient()
+
+    // Si es SOCIO, verificar que participa en esta junta
+    if (user && !user.isAdmin) {
+      const { data: participante, error: participanteError } = await client
+        .from('participantes')
+        .select('id_participante')
+        .eq('id_junta', juntaId)
+        .eq('id_usuario', user.id_usuario)
+        .single()
+
+      if (participanteError || !participante) {
+        throw new ForbiddenException('No tienes acceso a los pagos de esta junta')
+      }
+    }
+
+    const { data, error } = await client
+      .from('pagos')
+      .select(`
+        *,
+        ronda:rondas(*),
+        participante:participantes(*, usuario:usuarios(*)),
+        junta:juntas(*),
+        metodo_pago:metodo_pago(*)
+      `)
+      .eq('id_junta', juntaId)
       .order('fecha_pago', { ascending: false })
 
     if (error) throw error
@@ -141,7 +213,7 @@ export class PagosService {
       aporto_al_cobrar: esSuTurno ? createDto.monto_pagado >= montoEsperado : undefined,
       descuento_aplicado: montoDescuento,
       estado: createDto.estado || 'PENDIENTE',
-      metodo_pago: createDto.metodo_pago,
+      id_metodo_pago: createDto.id_metodo_pago,
       comprobante_url: createDto.comprobante_url,
       observaciones: createDto.observaciones,
     }
@@ -153,7 +225,8 @@ export class PagosService {
         *,
         ronda:rondas(*),
         participante:participantes(*),
-        junta:juntas(*)
+        junta:juntas(*),
+        metodo_pago:metodo_pago(*)
       `)
       .single()
 
@@ -238,7 +311,8 @@ export class PagosService {
         *,
         ronda:rondas(*),
         participante:participantes(*),
-        junta:juntas(*)
+        junta:juntas(*),
+        metodo_pago:metodo_pago(*)
       `)
       .single()
 

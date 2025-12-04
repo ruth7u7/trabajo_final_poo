@@ -110,6 +110,14 @@ export interface Ronda {
 // -----------------------------------------------------------------------------
 // PAGOS
 // -----------------------------------------------------------------------------
+export interface MetodoPago {
+  id_metodo_pago: number
+  nombre: string
+  descripcion?: string
+  activo: boolean
+  created_at: string
+}
+
 export interface Pago {
   id_pago: number
   id_ronda: number
@@ -122,7 +130,7 @@ export interface Pago {
   aporto_al_cobrar?: boolean
   descuento_aplicado: number
   estado: EstadoPago
-  metodo_pago?: string
+  id_metodo_pago?: number
   comprobante_url?: string
   observaciones?: string
   created_at: string
@@ -130,6 +138,7 @@ export interface Pago {
   ronda?: Ronda
   participante?: Participante
   junta?: Junta
+  metodo_pago?: MetodoPago
 }
 
 export interface EstadisticaJunta {

@@ -2,6 +2,7 @@ import { Controller, Get, Post, Param, Body, ParseIntPipe, UseInterceptors, Uplo
 import { FileInterceptor } from '@nestjs/platform-express'
 import { ApiTags, ApiOperation, ApiConsumes, ApiBearerAuth } from '@nestjs/swagger'
 import { PagosService } from './pagos.service'
+import { MetodosPagoService } from './metodos-pago.service'
 import { CreatePagoDto } from './dto'
 import { AuthGuard } from '../auth/guards/auth.guard'
 import { CurrentUser, CurrentUserData } from '../auth/decorators/current-user.decorator'
@@ -11,7 +12,22 @@ import { CurrentUser, CurrentUserData } from '../auth/decorators/current-user.de
 @Controller('pagos')
 @UseGuards(AuthGuard)
 export class PagosController {
-  constructor(private readonly pagosService: PagosService) {}
+  constructor(
+    private readonly pagosService: PagosService,
+    private readonly metodosPagoService: MetodosPagoService
+  ) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Obtener todos los pagos' })
+  async getAll(@CurrentUser() user: CurrentUserData) {
+    return this.pagosService.findAll(user)
+  }
+
+  @Get('metodos-pago')
+  @ApiOperation({ summary: 'Obtener métodos de pago disponibles' })
+  async getMetodosPago() {
+    return this.metodosPagoService.findAll()
+  }
 
   @Get('ronda/:rondaId')
   @ApiOperation({ summary: 'Obtener pagos de una ronda' })
@@ -29,6 +45,15 @@ export class PagosController {
     @CurrentUser() user: CurrentUserData
   ) {
     return this.pagosService.findByParticipante(participanteId, user)
+  }
+
+  @Get('junta/:juntaId')
+  @ApiOperation({ summary: 'Obtener pagos de una junta' })
+  async getByJunta(
+    @Param('juntaId', ParseIntPipe) juntaId: number,
+    @CurrentUser() user: CurrentUserData
+  ) {
+    return this.pagosService.findByJunta(juntaId, user)
   }
 
   @Post()
@@ -51,5 +76,6 @@ export class PagosController {
   ) {
     return this.pagosService.uploadComprobante(id, file, user)
   }
+
 }
 

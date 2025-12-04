@@ -9,7 +9,8 @@ import {
   ChevronDown,
   Settings,
   BarChart3,
-  FolderKanban
+  FolderKanban,
+  RotateCcw
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/contexts/AuthContext'
@@ -36,6 +37,7 @@ const menuItems: MenuItem[] = [
     children: [
       { path: '/juntas', label: 'Juntas', icon: FileText },
       { path: '/participantes', label: 'Participantes', icon: Users },
+      { path: '/rondas', label: 'Rondas', icon: RotateCcw },
     ]
   },
   {
@@ -46,12 +48,10 @@ const menuItems: MenuItem[] = [
       { path: '/calendario', label: 'Calendario', icon: Calendar },
     ]
   },
-  {
-    label: 'Análisis',
-    icon: BarChart3,
-    children: [
-      { path: '/reportes', label: 'Reportes', icon: BarChart3 },
-    ]
+  { 
+    path: '/reportes', 
+    label: 'Reportes', 
+    icon: BarChart3
   },
   { 
     path: '/configuracion', 
